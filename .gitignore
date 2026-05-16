@@ -1,0 +1,37 @@
+# Environment
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+audit.log
+uvicorn-*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.cache/
+
+# Build
+*.egg-info/
+dist/
+build/
+
+# Docker
+.docker/

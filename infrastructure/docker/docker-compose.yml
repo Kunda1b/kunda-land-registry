@@ -1,0 +1,151 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kunda_registry
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  auth-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.auth_service.main:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/kunda_registry
+      - SECRET_KEY=change-in-production
+      - ENVIRONMENT=development
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  registry-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.registry_service.main:app --host 0.0.0.0 --port 8002
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/kunda_registry
+      - SECRET_KEY=change-in-production
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  parcel-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.parcel_service.main:app --host 0.0.0.0 --port 8003
+    ports:
+      - "8003:8003"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/kunda_registry
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  verification-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.verification_service.main:app --host 0.0.0.0 --port 8005
+    ports:
+      - "8005:8005"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/kunda_registry
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  transfer-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.transfer_service.main:app --host 0.0.0.0 --port 8004
+    ports:
+      - "8004:8004"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/kunda_registry
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  document-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.document_service.main:app --host 0.0.0.0 --port 8006
+    ports:
+      - "8006:8006"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/kunda_registry
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  trust-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.trust_service.main:app --host 0.0.0.0 --port 8007
+    ports:
+      - "8007:8007"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  fraud-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.fraud_service.main:app --host 0.0.0.0 --port 8008
+    ports:
+      - "8008:8008"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.notification_service.main:app --host 0.0.0.0 --port 8009
+    ports:
+      - "8009:8009"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  analytics-service:
+    build:
+      context: ../../
+      dockerfile: infrastructure/docker/Dockerfile.service
+    command: uvicorn apps.analytics_service.main:app --host 0.0.0.0 --port 8010
+    ports:
+      - "8010:8010"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

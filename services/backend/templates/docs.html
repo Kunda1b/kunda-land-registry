@@ -1,0 +1,1664 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kunda Land Registry API</title>
+    <style>
+      :root {
+        --sidebar: #001520;
+        --sidebar-border: rgba(255, 255, 255, 0.1);
+        --green: #059669;
+        --green-dark: #047857;
+        --blue: #2563eb;
+        --orange: #f97316;
+        --red: #dc2626;
+        --violet: #7c3aed;
+        --ink: #07111f;
+        --text: #0f172a;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --soft: #f7f9fb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--soft);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      code,
+      pre {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr) 430px;
+        height: 100vh;
+        min-width: 1180px;
+      }
+
+      .sidebar {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        background: var(--sidebar);
+        color: #fff;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 1px solid var(--sidebar-border);
+        padding: 24px 20px;
+      }
+
+      .brand-mark {
+        display: grid;
+        height: 48px;
+        width: 48px;
+        place-items: center;
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 13px;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+      }
+
+      .brand-mark svg {
+        height: 32px;
+        width: 32px;
+      }
+
+      .brand-title {
+        color: #10b981;
+        font-size: 25px;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: 0.06em;
+      }
+
+      .brand-subtitle {
+        margin-top: 5px;
+        color: rgba(110, 231, 183, 0.72);
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.19em;
+        text-transform: uppercase;
+      }
+
+      .nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 16px;
+      }
+
+      .nav-section {
+        margin-bottom: 24px;
+      }
+
+      .nav-heading {
+        margin: 0 0 11px;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .nav-button {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 11px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        padding: 9px 9px;
+        color: rgba(255, 255, 255, 0.76);
+        font-size: 12px;
+        font-weight: 650;
+        text-align: left;
+      }
+
+      .nav-button:hover,
+      .nav-button.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+
+      .nav-icon {
+        display: grid;
+        width: 17px;
+        place-items: center;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 12px;
+      }
+
+      .status-card {
+        margin: 0 16px 16px;
+        border: 1px solid var(--sidebar-border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.035);
+        padding: 14px;
+      }
+
+      .status-title {
+        margin: 0 0 13px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .status-ok {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #34d399;
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .status-dot {
+        height: 10px;
+        width: 10px;
+        border-radius: 999px;
+        background: #10b981;
+      }
+
+      .status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 10px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .status-row strong {
+        color: #fff;
+      }
+
+      .content {
+        min-width: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 22px 28px 36px;
+      }
+
+      .hero {
+        max-width: 880px;
+      }
+
+      .title-group {
+        min-width: 0;
+      }
+
+      h1 {
+        display: inline;
+        margin: 0;
+        font-size: 31px;
+        font-weight: 900;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 9px;
+        border-radius: 6px;
+        padding: 5px 8px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 900;
+        line-height: 1;
+        vertical-align: middle;
+      }
+
+      .badge.dark {
+        background: #1f2937;
+      }
+
+      .badge.green {
+        background: #16a34a;
+      }
+
+      .tagline {
+        margin: 8px 0 15px;
+        color: #111827;
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 32px;
+        margin-bottom: 18px;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .meta code {
+        border-radius: 4px;
+        background: #ecfdf5;
+        padding: 2px 8px;
+        color: #047857;
+        font-size: 11px;
+        font-weight: 850;
+        box-shadow: inset 0 0 0 1px #bbf7d0;
+      }
+
+      .meta a {
+        color: #1d4ed8;
+        font-weight: 850;
+        text-decoration: none;
+      }
+
+      .copy-button {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        padding: 6px 8px;
+        color: #0f172a;
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      .copy-button:hover {
+        border-color: #059669;
+        color: #047857;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        max-width: 880px;
+        margin-top: 18px;
+      }
+
+      .search-box {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #fff;
+        padding: 11px 12px;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 650;
+        outline: none;
+      }
+
+      .search-box:focus {
+        border-color: #059669;
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+      }
+
+      .quick-start {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        max-width: 880px;
+        margin-top: 18px;
+      }
+
+      .quick-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        padding: 12px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .quick-card strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .quick-card span {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .intro-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 230px;
+        gap: 28px;
+        align-items: end;
+      }
+
+      .description {
+        max-width: 620px;
+        margin: 0;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.72;
+      }
+
+      .links {
+        display: flex;
+        gap: 16px;
+        margin-top: 16px;
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .links a {
+        color: #0e7490;
+        text-decoration: none;
+      }
+
+      .server-label {
+        display: block;
+        color: #111827;
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      .server-select {
+        width: 100%;
+        margin-top: 6px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #fff;
+        padding: 10px 12px;
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .groups {
+        max-width: 880px;
+        margin-top: 28px;
+        padding-bottom: 48px;
+      }
+
+      .endpoint-section {
+        margin-bottom: 16px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid #edf2f7;
+        padding: 14px 16px;
+      }
+
+      .section-icon {
+        color: #334155;
+        font-size: 18px;
+      }
+
+      .section-title {
+        margin: 0;
+        color: #0f172a;
+        font-size: 21px;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .section-subtitle {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .rows {
+        padding: 8px 12px;
+      }
+
+      .endpoint-row {
+        display: grid;
+        grid-template-columns: 68px minmax(120px, 190px) minmax(0, 1fr) 88px 24px;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 43px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        padding: 8px;
+        text-align: left;
+      }
+
+      .endpoint-row + .endpoint-row {
+        border-top: 1px solid #edf2f7;
+      }
+
+      .endpoint-row:hover,
+      .endpoint-row.selected {
+        background: #ecfdf5;
+        box-shadow: inset 0 0 0 1px #d1fae5;
+      }
+
+      .method {
+        display: inline-flex;
+        justify-content: center;
+        min-width: 58px;
+        border-radius: 3px;
+        padding: 7px 8px;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .method.GET {
+        background: var(--blue);
+      }
+
+      .method.POST {
+        background: var(--green);
+      }
+
+      .method.PUT {
+        background: var(--orange);
+      }
+
+      .method.PATCH {
+        background: var(--violet);
+      }
+
+      .method.DELETE {
+        background: var(--red);
+      }
+
+      .path {
+        overflow: hidden;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 900;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .summary {
+        overflow: hidden;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .chevron,
+      .lock {
+        color: #64748b;
+        font-size: 16px;
+      }
+
+      .lock {
+        color: #cbd5e1;
+      }
+
+      .auth-badge {
+        justify-self: start;
+        border-radius: 999px;
+        background: #f1f5f9;
+        padding: 4px 8px;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 900;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .auth-badge.required {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .detail {
+        overflow-y: auto;
+        border-left: 1px solid var(--line);
+        background: #fff;
+        padding: 24px 16px 36px;
+      }
+
+      .auth-button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: auto;
+        margin-bottom: 22px;
+        border: 1px solid #047857;
+        border-radius: 7px;
+        background: #fff;
+        padding: 12px 16px;
+        color: #047857;
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .detail-card {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .detail-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+        padding: 15px 16px;
+      }
+
+      .detail-title {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .detail-title code {
+        overflow: hidden;
+        color: #0f172a;
+        font-size: 18px;
+        font-weight: 900;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .close {
+        border: 0;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 22px;
+        line-height: 1;
+      }
+
+      .detail-body {
+        padding: 16px;
+      }
+
+      .detail-summary {
+        margin: 0 0 14px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .auth-line {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 18px;
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .auth-line span {
+        color: #047857;
+      }
+
+      .panel-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 18px 0 8px;
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .panel-title .copy-button {
+        margin-left: auto;
+      }
+
+      .media {
+        color: #475569;
+        font-family: "SFMono-Regular", Consolas, monospace;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        font-size: 11px;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid #edf2f7;
+        padding: 9px 10px;
+        text-align: left;
+      }
+
+      th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 900;
+      }
+
+      td {
+        color: #334155;
+        font-weight: 650;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      pre {
+        max-height: 310px;
+        margin: 0;
+        overflow: auto;
+        border-radius: 7px;
+        background: var(--ink);
+        padding: 17px;
+        color: #86efac;
+        font-size: 11px;
+        line-height: 1.62;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      }
+
+      .curl-card {
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        padding: 16px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .empty {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #f8fafc;
+        padding: 10px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .schemas {
+        margin-top: 16px;
+      }
+
+      .schema-details {
+        border-top: 1px solid #edf2f7;
+      }
+
+      .schema-details summary {
+        display: grid;
+        grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr) 90px;
+        gap: 12px;
+        align-items: center;
+        min-height: 43px;
+        padding: 10px 12px;
+        cursor: pointer;
+      }
+
+      .schema-details summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .schema-body {
+        padding: 0 12px 12px;
+      }
+
+      .docs-section {
+        max-width: 880px;
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        padding: 16px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .docs-section h2 {
+        margin: 0 0 10px;
+        color: #0f172a;
+        font-size: 19px;
+        font-weight: 900;
+      }
+
+      .docs-section-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .error-card {
+        border: 1px solid #edf2f7;
+        border-radius: 7px;
+        padding: 10px;
+      }
+
+      .error-card code {
+        color: #0f172a;
+        font-weight: 900;
+      }
+
+      @media (max-width: 1180px) {
+        body {
+          overflow: auto;
+        }
+
+        .app {
+          grid-template-columns: 220px minmax(0, 1fr);
+          min-width: 0;
+          height: auto;
+          min-height: 100vh;
+        }
+
+        .detail {
+          grid-column: 1 / -1;
+          border-left: 0;
+          border-top: 1px solid var(--line);
+        }
+
+        .quick-start,
+        .docs-section-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app {
+          display: block;
+        }
+
+        .sidebar {
+          position: relative;
+          max-height: none;
+        }
+
+        .nav {
+          max-height: 260px;
+        }
+
+        .content,
+        .detail {
+          padding: 18px 14px;
+        }
+
+        .intro-grid,
+        .toolbar,
+        .quick-start,
+        .docs-section-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .endpoint-row {
+          grid-template-columns: 64px minmax(0, 1fr);
+        }
+
+        .endpoint-row .summary,
+        .endpoint-row .auth-badge,
+        .endpoint-row .chevron {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.8V21h14V9.8" />
+              <path d="M9 21v-7h6v7" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">KUNDA</div>
+            <div class="brand-subtitle">Land Registry</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-section">
+            <p class="nav-heading">Overview</p>
+            <button class="nav-button" data-scroll="intro"><span class="nav-icon">⌂</span>Introduction</button>
+            <button class="nav-button" data-scroll="auth"><span class="nav-icon">□</span>Authentication</button>
+            <button class="nav-button" data-scroll="overview"><span class="nav-icon">i</span>API Overview</button>
+          </div>
+
+          <div class="nav-section">
+            <p class="nav-heading">Endpoints</p>
+            <div id="endpoint-nav"></div>
+          </div>
+
+          <div class="nav-section">
+            <button class="nav-button" data-scroll="schemas"><span class="nav-icon"></span>Schemas</button>
+            <button class="nav-button" data-scroll="error-responses"><span class="nav-icon"></span>Error Responses</button>
+            <button class="nav-button" data-scroll="changelog"><span class="nav-icon"></span>Changelog</button>
+          </div>
+        </nav>
+
+        <div class="status-card">
+          <p class="status-title">API Status</p>
+          <div class="status-ok"><span class="status-dot"></span><span>All Systems Operational</span></div>
+          <div class="status-row"><span>Response Time</span><strong id="response-time">--</strong></div>
+          <div class="status-row"><span>Uptime</span><strong>99.98%</strong></div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="hero" id="intro">
+          <div class="title-group">
+            <h1 id="api-title">Kunda Land Registry API</h1>
+            <span class="badge dark" id="api-version">v1.0.0</span>
+            <span class="badge green" id="oas-version">OAS 3.1</span>
+          </div>
+          <p class="tagline">The Digital Land Infrastructure for The Gambia</p>
+
+          <div class="meta" id="overview">
+            <span>Base URL: <code id="base-url">http://127.0.0.1:8000</code> <button class="copy-button" type="button" data-copy-target="base-url">Copy</button></span>
+            <span>Docs: <a id="docs-url" href="/docs">http://127.0.0.1:8000/docs</a></span>
+          </div>
+
+          <div class="intro-grid">
+            <div>
+              <p class="description" id="description">
+                The Kunda Land Registry API provides programmatic access to property, ownership,
+                verification, and land registry data.
+              </p>
+              <div class="links" id="auth">
+                <a href="#intro">Contact Support</a>
+                <span>·</span>
+                <a href="#overview">Terms of Service</a>
+              </div>
+            </div>
+            <label class="server-label">
+              Servers
+              <select class="server-select" id="server-select"></select>
+            </label>
+          </div>
+
+          <div class="toolbar">
+            <input class="search-box" id="docs-search" type="search" placeholder="Search endpoints, schemas, methods, or tags..." autocomplete="off" />
+            <button class="copy-button" type="button" data-copy-openapi>Copy OpenAPI URL</button>
+          </div>
+
+          <div class="quick-start" id="quick-start">
+            <div class="quick-card">
+              <strong>1. Authenticate</strong>
+              <span>Use bearer tokens for protected registrar, surveyor, admin, and workflow actions.</span>
+            </div>
+            <div class="quick-card">
+              <strong>2. Search Parcels</strong>
+              <span>Start with public parcel or title lookups before creating workflow records.</span>
+            </div>
+            <div class="quick-card">
+              <strong>3. Verify Property</strong>
+              <span>Create verification requests and inspect score, fraud, and document evidence.</span>
+            </div>
+            <div class="quick-card">
+              <strong>4. Subscribe</strong>
+              <span>Use webhooks or registry notifications for title and charge changes.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="groups" id="groups">
+          <div class="empty">Loading OpenAPI JSON...</div>
+        </section>
+      </main>
+
+      <aside class="detail">
+        <button class="auth-button" type="button">Authorize <span>□</span></button>
+        <div id="detail-panel">
+          <div class="detail-card">
+            <div class="detail-body">
+              <strong>Waiting for OpenAPI JSON</strong>
+              <p class="detail-summary">Endpoint details will render after the specification loads.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      const METHODS = ["get", "post", "put", "patch", "delete", "options", "head", "trace"];
+      const METHOD_LABELS = Object.fromEntries(METHODS.map((method) => [method, method.toUpperCase()]));
+      let state = {
+        spec: null,
+        docs: null,
+        selectedEndpointId: null,
+        selectedServerIndex: 0,
+        query: "",
+        startedAt: 0,
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function plainText(value, maxLength = 340) {
+        if (!value) return "";
+        const text = value
+          .replace(/```[\s\S]*?```/g, " ")
+          .replace(/\[(.*?)\]\(.*?\)/g, "$1")
+          .replace(/[#*_`>|]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        return text.length > maxLength ? `${text.slice(0, maxLength).trim()}...` : text;
+      }
+
+      function overviewDescription(value) {
+        const firstSection = String(value ?? "").split(/##\s*Release roadmap|Release roadmap/i)[0];
+        return plainText(firstSection, 190);
+      }
+
+      function displayTitle(value) {
+        return String(value || "Kunda Land Registry API").replace(/^Gambian Land Registry API$/i, "Kunda Land Registry API");
+      }
+
+      function versionLabel(version) {
+        return String(version || "1.0.0").toLowerCase().startsWith("v") ? version : `v${version || "1.0.0"}`;
+      }
+
+      function oasLabel(version) {
+        const match = String(version || "3.1").match(/^(\d+\.\d+)/);
+        return match ? match[1] : version;
+      }
+
+      function tagIcon(tag) {
+        const normalized = tag.toLowerCase();
+        if (normalized.includes("auth") || normalized.includes("identity")) return "□";
+        if (normalized.includes("parcel") || normalized.includes("cadastre")) return "▱";
+        if (normalized.includes("title")) return "▤";
+        if (normalized.includes("transaction") || normalized.includes("transfer")) return "♧";
+        if (normalized.includes("document")) return "▧";
+        if (normalized.includes("owner") || normalized.includes("user")) return "♙";
+        if (normalized.includes("registry") || normalized.includes("property")) return "⌂";
+        if (normalized.includes("analytics") || normalized.includes("report")) return "▥";
+        if (normalized.includes("verification") || normalized.includes("signature")) return "✓";
+        return "▧";
+      }
+
+      function formatTag(tag) {
+        return String(tag || "default").replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+      }
+
+      function sectionId(value) {
+        const slug = String(value || "endpoints").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return `section-${slug || "endpoints"}`;
+      }
+
+      function inferApiBasePath(paths) {
+        const apiPaths = paths.filter((path) => path.startsWith("/api/"));
+        if (!apiPaths.length) return "";
+        const parts = apiPaths[0].split("/");
+        const candidate = `/api/${parts[2]}`;
+        return parts[1] === "api" && parts[2] && apiPaths.every((path) => path === candidate || path.startsWith(`${candidate}/`))
+          ? candidate
+          : "";
+      }
+
+      function stripApiBasePath(path, apiBasePath) {
+        const withoutBase = apiBasePath && path.startsWith(apiBasePath) ? path.slice(apiBasePath.length) || "/" : path;
+        const normalized = withoutBase.startsWith("/") ? withoutBase : `/${withoutBase}`;
+        return normalized.length > 1 ? normalized.replace(/\/$/, "") : normalized;
+      }
+
+      function joinUrl(baseUrl, path) {
+        if (!baseUrl) return path;
+        if (baseUrl === "/") return path;
+        return `${baseUrl.replace(/\/$/, "")}/${String(path).replace(/^\//, "")}`;
+      }
+
+      function normalizeServerUrl(serverUrl) {
+        if (!serverUrl || serverUrl === "/") return window.location.origin;
+        if (serverUrl.startsWith("/")) return joinUrl(window.location.origin, serverUrl);
+        return serverUrl;
+      }
+
+      function buildBaseApiUrl(serverUrl, apiBasePath) {
+        const normalized = normalizeServerUrl(serverUrl).replace(/\/$/, "");
+        if (!apiBasePath) return normalized;
+        return normalized.endsWith(apiBasePath) ? normalized : joinUrl(normalized, apiBasePath);
+      }
+
+      function isReference(value) {
+        return value && typeof value === "object" && typeof value.$ref === "string";
+      }
+
+      function refName(ref) {
+        return String(ref || "").split("/").pop();
+      }
+
+      function resolveComponent(value, components) {
+        if (!value) return undefined;
+        if (!isReference(value)) return value;
+        return components?.[refName(value.$ref)];
+      }
+
+      function resolveSchema(schema, schemas, seen = new Set()) {
+        if (!schema) return undefined;
+        if (!schema.$ref) return schema;
+        const name = refName(schema.$ref);
+        if (!name || seen.has(name)) return { title: name, type: "object" };
+        const next = schemas[name];
+        return next ? resolveSchema(next, schemas, new Set([...seen, name])) : schema;
+      }
+
+      function schemaTypes(schema) {
+        if (!schema) return [];
+        if (Array.isArray(schema.type)) return schema.type.filter((type) => typeof type === "string");
+        if (typeof schema.type === "string") return [schema.type];
+        if (schema.properties) return ["object"];
+        if (schema.items) return ["array"];
+        return [];
+      }
+
+      function isNullSchema(schema) {
+        return schemaTypes(schema).includes("null");
+      }
+
+      function pickConcreteSchema(schema, schemas) {
+        const resolved = resolveSchema(schema, schemas);
+        const variants = resolved?.anyOf ?? resolved?.oneOf;
+        if (!variants?.length) return resolved;
+        return variants.find((variant) => !isNullSchema(variant)) ?? variants[0];
+      }
+
+      function hasOwn(value, key) {
+        return Object.prototype.hasOwnProperty.call(value, key);
+      }
+
+      function schemaToType(schema, schemas, depth = 0) {
+        if (!schema) return "unknown";
+        if (schema.$ref) return refName(schema.$ref) || "reference";
+        if (schema.enum?.length) return schema.enum.map((value) => JSON.stringify(value)).join(" | ");
+        if (hasOwn(schema, "const")) return JSON.stringify(schema.const);
+        if (depth > 4) return "object";
+        const variants = schema.anyOf ?? schema.oneOf;
+        if (variants?.length) {
+          return variants
+            .filter((variant) => !isNullSchema(variant))
+            .map((variant) => schemaToType(variant, schemas, depth + 1))
+            .join(" | ");
+        }
+        if (schema.allOf?.length) {
+          return schema.allOf.map((part) => schemaToType(part, schemas, depth + 1)).join(" & ");
+        }
+        const resolved = resolveSchema(schema, schemas);
+        const type = schemaTypes(resolved).filter((entry) => entry !== "null")[0];
+        if (type === "array") return `${schemaToType(resolved?.items, schemas, depth + 1)}[]`;
+        if (type === "object") return "object";
+        if (type === "string" && resolved?.format) return `string (${resolved.format})`;
+        return type || "unknown";
+      }
+
+      function collectProperties(schema, schemas, seen = new Set()) {
+        const concrete = pickConcreteSchema(schema, schemas);
+        if (!concrete || seen.has(concrete)) return [];
+        const nextSeen = new Set(seen);
+        nextSeen.add(concrete);
+        const rows = new Map();
+        for (const part of concrete.allOf ?? []) {
+          for (const row of collectProperties(part, schemas, nextSeen)) rows.set(row.name, row);
+        }
+        const resolved = resolveSchema(concrete, schemas) ?? concrete;
+        const required = new Set(resolved.required ?? []);
+        for (const [name, propertySchema] of Object.entries(resolved.properties ?? {})) {
+          rows.set(name, { name, schema: propertySchema, required: required.has(name) });
+        }
+        return [...rows.values()];
+      }
+
+      function stringExample(name, format) {
+        const lower = String(name || "").toLowerCase();
+        if (format === "uuid") return "123e4567-e89b-12d3-a456-426614174000";
+        if (format === "date-time") return "2026-05-09T12:00:00Z";
+        if (format === "date") return "2026-05-09";
+        if (format === "email") return "registrar@kunda.gm";
+        if (format === "uri") return "https://api.kundaproperties.com/resource";
+        if (lower.includes("title")) return "LR-2026-0001";
+        if (lower.includes("parcel") || lower.includes("lr_number")) return "PRCL-2026-0001";
+        if (lower.endsWith("id") || lower.includes("_id")) return "id_12345";
+        if (lower.includes("name")) return "Kunda Registry";
+        if (lower.includes("address")) return "Kairaba Avenue, Serrekunda";
+        if (lower.includes("status")) return "pending";
+        return "string";
+      }
+
+      function sampleValue(schema, schemas, name = "value", depth = 0) {
+        if (!schema || depth > 4) return undefined;
+        if (schema.$ref) return sampleValue(resolveSchema(schema, schemas), schemas, name, depth + 1);
+        if (hasOwn(schema, "example")) return schema.example;
+        if (hasOwn(schema, "default")) return schema.default;
+        if (schema.examples?.length) return schema.examples[0];
+        if (schema.enum?.length) return schema.enum[0];
+        if (hasOwn(schema, "const")) return schema.const;
+        const concrete = pickConcreteSchema(schema, schemas);
+        if (concrete && concrete !== schema) return sampleValue(concrete, schemas, name, depth + 1);
+        if (schema.allOf?.length) {
+          const merged = {};
+          for (const part of schema.allOf) {
+            const value = sampleValue(part, schemas, name, depth + 1);
+            if (value && typeof value === "object" && !Array.isArray(value)) Object.assign(merged, value);
+          }
+          return Object.keys(merged).length ? merged : undefined;
+        }
+        const type = schemaTypes(schema).filter((entry) => entry !== "null")[0];
+        if (type === "array") {
+          const item = sampleValue(schema.items, schemas, name.replace(/s$/, ""), depth + 1);
+          return item === undefined ? [] : [item];
+        }
+        if (type === "object" || schema.properties) {
+          const objectValue = {};
+          for (const [propertyName, propertySchema] of Object.entries(schema.properties ?? {}).slice(0, 8)) {
+            const value = sampleValue(propertySchema, schemas, propertyName, depth + 1);
+            if (value !== undefined) objectValue[propertyName] = value;
+          }
+          return objectValue;
+        }
+        if (type === "integer") return 1;
+        if (type === "number") return 123.45;
+        if (type === "boolean") return true;
+        return stringExample(name, schema.format);
+      }
+
+      function pickMedia(content) {
+        const entries = Object.entries(content ?? {});
+        return entries.find(([mediaType]) => mediaType.includes("json")) ?? entries[0];
+      }
+
+      function exampleFromMedia(media, schemas) {
+        if (!media) return undefined;
+        if (hasOwn(media, "example")) return media.example;
+        const named = Object.values(media.examples ?? {}).find((example) => !isReference(example) && hasOwn(example, "value"));
+        if (named) return named.value;
+        return sampleValue(media.schema, schemas);
+      }
+
+      function inferTag(path) {
+        return path.split("/").filter(Boolean).find((part) => part !== "api" && !part.startsWith("{") && !part.startsWith("v")) ?? "default";
+      }
+
+      function humanizeOperation(method, path) {
+        const noun = path.split("/").filter(Boolean).filter((part) => !part.startsWith("{")).pop();
+        return `${method} ${noun ? formatTag(noun) : "endpoint"}`;
+      }
+
+      function cleanSummary(summary, method, path) {
+        const value = String(summary || humanizeOperation(method, path))
+          .replace(/\bV2\s*1\b/g, "")
+          .replace(/\bApi\b/g, "API")
+          .replace(/\bId\b/g, "ID")
+          .replace(/\bOcr\b/g, "OCR")
+          .replace(/\s+/g, " ")
+          .trim();
+        return value || humanizeOperation(method, path);
+      }
+
+      function endpointSearchText(endpoint) {
+        return [
+          endpoint.method,
+          endpoint.displayPath,
+          endpoint.path,
+          endpoint.summary,
+          endpoint.description,
+          endpoint.operationId,
+          endpoint.requiresAuth ? "auth protected secure bearer" : "public",
+          ...(endpoint.tags ?? []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+      }
+
+      function schemaSearchText(name, schema, schemas) {
+        return [
+          name,
+          schemaToType(schema, schemas),
+          ...collectProperties(schema, schemas).map((property) => property.name),
+        ]
+          .join(" ")
+          .toLowerCase();
+      }
+
+      function docsForQuery(docs) {
+        const query = state.query.trim().toLowerCase();
+        if (!query) return docs;
+        const groups = docs.groups
+          .map((group) => ({
+            ...group,
+            endpoints: group.endpoints.filter((endpoint) => endpointSearchText(endpoint).includes(query)),
+          }))
+          .filter((group) => group.endpoints.length > 0);
+        const endpoints = groups.flatMap((group) => group.endpoints);
+        return { ...docs, groups, endpoints };
+      }
+
+      function operationRequiresAuth(operation, spec) {
+        if (Array.isArray(operation.security)) return operation.security.some((entry) => Object.keys(entry).length > 0);
+        return (spec.security ?? []).some((entry) => Object.keys(entry).length > 0);
+      }
+
+      function buildDocs(spec) {
+        const schemas = spec.components?.schemas ?? {};
+        const paths = Object.keys(spec.paths ?? {});
+        const apiBasePath = inferApiBasePath(paths);
+        const endpoints = [];
+        for (const [path, pathItem] of Object.entries(spec.paths ?? {})) {
+          for (const methodName of METHODS) {
+            const operation = pathItem[methodName];
+            if (!operation) continue;
+            const pathParameters = (pathItem.parameters ?? [])
+              .map((parameter) => resolveComponent(parameter, spec.components?.parameters))
+              .filter(Boolean);
+            const operationParameters = (operation.parameters ?? [])
+              .map((parameter) => resolveComponent(parameter, spec.components?.parameters))
+              .filter(Boolean);
+            const responses = Object.fromEntries(
+              Object.entries(operation.responses ?? {}).map(([statusCode, response]) => [
+                statusCode,
+                resolveComponent(response, spec.components?.responses) ?? {},
+              ]),
+            );
+            const method = METHOD_LABELS[methodName];
+            endpoints.push({
+              id: `${method}-${path}`,
+              method,
+              path,
+              displayPath: stripApiBasePath(path, apiBasePath),
+              tags: operation.tags?.length ? operation.tags : [inferTag(path)],
+              summary: cleanSummary(operation.summary, method, path),
+              description: operation.description,
+              operationId: operation.operationId,
+              deprecated: Boolean(operation.deprecated),
+              requiresAuth: operationRequiresAuth(operation, spec),
+              parameters: [...pathParameters, ...operationParameters],
+              requestBody: resolveComponent(operation.requestBody, spec.components?.requestBodies),
+              responses,
+            });
+          }
+        }
+        const groupMap = new Map();
+        for (const endpoint of endpoints) {
+          const tag = endpoint.tags[0] ?? "default";
+          groupMap.set(tag, [...(groupMap.get(tag) ?? []), endpoint]);
+        }
+        const knownTags = new Set((spec.tags ?? []).map((tag) => tag.name));
+        const orderedTags = [
+          ...(spec.tags ?? []).map((tag) => tag.name),
+          ...[...groupMap.keys()].filter((tag) => !knownTags.has(tag)),
+        ];
+        const groups = orderedTags
+          .map((tag) => ({
+            name: tag,
+            title: formatTag(tag),
+            description: (spec.tags ?? []).find((entry) => entry.name === tag)?.description,
+            endpoints: groupMap.get(tag) ?? [],
+          }))
+          .filter((group) => group.endpoints.length > 0);
+        return {
+          title: displayTitle(spec.info?.title),
+          version: spec.info?.version ?? "1.0.0",
+          openapiVersion: spec.openapi ?? "3.1.0",
+          description: overviewDescription(spec.info?.description),
+          apiBasePath,
+          servers: spec.servers?.length ? spec.servers : [{ url: window.location.origin, description: "Local" }],
+          groups,
+          endpoints,
+          schemas,
+        };
+      }
+
+      function preferredEndpoint(endpoints) {
+        return (
+          endpoints.find((endpoint) => endpoint.method === "POST" && endpoint.displayPath.includes("/properties")) ??
+          endpoints.find((endpoint) => endpoint.method === "POST" && endpoint.requestBody) ??
+          endpoints.find((endpoint) => endpoint.method === "GET") ??
+          endpoints[0]
+        );
+      }
+
+      function renderNav(docs) {
+        $("#endpoint-nav").innerHTML = docs.groups
+          .map((group) => `
+            <button class="nav-button ${group.endpoints.some((endpoint) => endpoint.id === state.selectedEndpointId) ? "active" : ""}" data-scroll="${sectionId(group.name)}">
+              <span class="nav-icon">${tagIcon(group.name)}</span>${escapeHtml(group.title)}
+            </button>
+          `)
+          .join("");
+      }
+
+      function renderGroups(docs) {
+        if (!docs.groups.length) {
+          $("#groups").innerHTML = `<div class="empty">No endpoints match "${escapeHtml(state.query)}".</div>`;
+          return;
+        }
+        $("#groups").innerHTML = docs.groups
+          .map((group) => `
+            <section class="endpoint-section" id="${sectionId(group.name)}">
+              <div class="section-head">
+                <span class="section-icon">${tagIcon(group.name)}</span>
+                <h2 class="section-title">${escapeHtml(group.title)}</h2>
+                <span class="section-subtitle">${escapeHtml(group.description ? plainText(group.description, 90) : `${group.endpoints.length} endpoints`)}</span>
+              </div>
+              <div class="rows">
+                ${group.endpoints
+                  .map((endpoint) => `
+                    <button class="endpoint-row ${endpoint.id === state.selectedEndpointId ? "selected" : ""}" data-endpoint-id="${escapeHtml(endpoint.id)}">
+                      <span class="method ${endpoint.method}">${endpoint.method}</span>
+                      <code class="path">${escapeHtml(endpoint.displayPath)}</code>
+                      <span class="summary">${escapeHtml(endpoint.summary)}</span>
+                      <span class="auth-badge ${endpoint.requiresAuth ? "required" : ""}">${endpoint.requiresAuth ? "Auth" : "Public"}</span>
+                      <span class="chevron">⌄</span>
+                    </button>
+                  `)
+                  .join("")}
+              </div>
+            </section>
+          `)
+          .join("");
+      }
+
+      function schemaTable(schema, schemas) {
+        const properties = collectProperties(schema, schemas);
+        if (!schema) return `<div class="empty">No schema published for this content type.</div>`;
+        if (!properties.length) {
+          return `<div class="empty"><strong>Type:</strong> ${escapeHtml(schemaToType(schema, schemas))}</div>`;
+        }
+        return `
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
+            <tbody>
+              ${properties
+                .slice(0, 8)
+                .map((property) => `
+                  <tr>
+                    <td><code>${escapeHtml(property.name)}</code></td>
+                    <td>${escapeHtml(schemaToType(property.schema, schemas))}</td>
+                    <td>${property.required ? "yes" : "no"}</td>
+                  </tr>
+                `)
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function renderDetail(endpoint) {
+        if (!endpoint) return;
+        const docs = state.docs;
+        const schemas = docs.schemas;
+        const server = docs.servers[Math.min(state.selectedServerIndex, docs.servers.length - 1)] ?? docs.servers[0];
+        const baseApiUrl = buildBaseApiUrl(server.url, docs.apiBasePath);
+        const requestMedia = pickMedia(endpoint.requestBody?.content);
+        const requestExample = exampleFromMedia(requestMedia?.[1], schemas);
+        const responseEntries = Object.entries(endpoint.responses).sort(([a], [b]) => (Number(a) || 999) - (Number(b) || 999));
+        const successResponse = responseEntries.find(([status]) => status.startsWith("2")) ?? responseEntries.find(([status]) => status !== "default");
+        const responseMedia = pickMedia(successResponse?.[1].content);
+        const responseExample = exampleFromMedia(responseMedia?.[1], schemas);
+        const curlBody =
+          requestExample === undefined
+            ? ""
+            : ` \\\n  -H "Content-Type: ${requestMedia?.[0] ?? "application/json"}" \\\n  -d '${JSON.stringify(requestExample, null, 2)}'`;
+        const curl = `curl -X ${endpoint.method} "${joinUrl(baseApiUrl, endpoint.displayPath)}" \\\n  -H "Authorization: Bearer YOUR_JWT_TOKEN"${curlBody}`;
+
+        $("#detail-panel").innerHTML = `
+          <div class="detail-card">
+            <div class="detail-head">
+              <div class="detail-title">
+                <span class="method ${endpoint.method}">${endpoint.method}</span>
+                <code>${escapeHtml(endpoint.displayPath)}</code>
+              </div>
+              <button class="copy-button" type="button" data-copy-text="${escapeHtml(joinUrl(baseApiUrl, endpoint.displayPath))}">Copy URL</button>
+            </div>
+            <div class="detail-body">
+              <p class="detail-summary">${escapeHtml(endpoint.description ? plainText(endpoint.description, 220) : endpoint.summary)}</p>
+              <div class="auth-line">Authorization: <span>${endpoint.requiresAuth ? "Bearer Token (JWT) required" : "Public endpoint"}</span></div>
+              ${endpoint.parameters.length ? `<div class="panel-title">Parameters</div>${parametersTable(endpoint.parameters, schemas)}` : ""}
+              <div class="panel-title">
+                <span>Request Body</span>
+                ${requestMedia ? `<span class="media">${escapeHtml(requestMedia[0])}</span>` : ""}
+              </div>
+              ${endpoint.requestBody ? `${schemaTable(requestMedia?.[1].schema, schemas)}${requestExample !== undefined ? `<pre>${escapeHtml(JSON.stringify(requestExample, null, 2))}</pre>` : ""}` : `<div class="empty">No request body.</div>`}
+              <div class="panel-title">Responses</div>
+              <table>
+                <tbody>
+                  ${responseEntries.map(([status, response]) => `<tr><td><code>${escapeHtml(status)}</code></td><td>${escapeHtml(response.description || "Response")}</td></tr>`).join("")}
+                </tbody>
+              </table>
+              ${responseMedia?.[1].schema ? `<div class="panel-title"><span>Response Schema</span><span class="media">${escapeHtml(responseMedia[0])}</span></div>${schemaTable(responseMedia[1].schema, schemas)}` : ""}
+              ${responseExample !== undefined ? `<div class="panel-title"><span>Response Body</span>${responseMedia ? `<span class="media">${escapeHtml(responseMedia[0])}</span>` : ""}</div><pre>${escapeHtml(JSON.stringify(responseExample, null, 2))}</pre>` : ""}
+            </div>
+          </div>
+          <div class="curl-card">
+            <div class="panel-title" style="margin-top: 0;"><span>Curl Example</span><button class="copy-button" type="button" data-copy-text="${escapeHtml(curl)}">Copy</button></div>
+            <pre>${escapeHtml(curl)}</pre>
+          </div>
+        `;
+      }
+
+      function parametersTable(parameters, schemas) {
+        return `
+          <table>
+            <thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th></tr></thead>
+            <tbody>
+              ${parameters
+                .map((parameter) => `
+                  <tr>
+                    <td><code>${escapeHtml(parameter.name)}</code></td>
+                    <td>${escapeHtml(parameter.in)}</td>
+                    <td>${escapeHtml(schemaToType(parameter.schema, schemas))}</td>
+                    <td>${parameter.required ? "yes" : "no"}</td>
+                  </tr>
+                `)
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function renderSchemas(docs) {
+        const query = state.query.trim().toLowerCase();
+        const entries = Object.entries(docs.schemas).filter(([name, schema]) => !query || schemaSearchText(name, schema, docs.schemas).includes(query));
+        if (!entries.length) return "";
+        return `
+          <section class="endpoint-section schemas" id="schemas">
+            <div class="section-head">
+              <span class="section-icon">▧</span>
+              <h2 class="section-title">Schemas</h2>
+              <span class="section-subtitle">${entries.length} matching component schemas from OpenAPI</span>
+            </div>
+            <div class="rows">
+              ${entries
+                .map(([name, schema]) => {
+                  const properties = collectProperties(schema, docs.schemas);
+                  return `
+                    <details class="schema-details">
+                      <summary>
+                        <code class="path">${escapeHtml(name)}</code>
+                        <span class="summary">${escapeHtml(properties.slice(0, 6).map((property) => property.name).join(", ") || "No object fields published")}</span>
+                        <span class="summary">${escapeHtml(schemaToType(schema, docs.schemas))}</span>
+                      </summary>
+                      <div class="schema-body">${schemaTable(schema, docs.schemas)}</div>
+                    </details>
+                  `;
+                })
+                .join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderErrorResponses() {
+        return `
+          <section class="docs-section" id="error-responses">
+            <h2>Error Responses</h2>
+            <div class="docs-section-grid">
+              <div class="error-card"><code>401 Unauthorized</code><p class="detail-summary">Missing, expired, or invalid bearer token.</p></div>
+              <div class="error-card"><code>403 Forbidden</code><p class="detail-summary">The token is valid but lacks the required role.</p></div>
+              <div class="error-card"><code>422 Validation Error</code><p class="detail-summary">Request data failed schema or business validation.</p></div>
+              <div class="error-card"><code>429 Rate Limited</code><p class="detail-summary">Too many requests in the configured time window.</p></div>
+              <div class="error-card"><code>500 Server Error</code><p class="detail-summary">Unexpected failure with an optional request ID for support.</p></div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderChangelog(docs) {
+        const release = state.spec?.info?.["x-current-release"];
+        return `
+          <section class="docs-section" id="changelog">
+            <h2>Changelog</h2>
+            <p class="detail-summary">
+              ${escapeHtml(release?.label ?? versionLabel(docs.version))} is the single public release.
+              Previous internal alpha, beta, and release-candidate milestones have been merged into this stable API.
+            </p>
+          </section>
+        `;
+      }
+
+      function render() {
+        const docs = state.docs;
+        const visibleDocs = docsForQuery(docs);
+        const endpoint =
+          visibleDocs.endpoints.find((entry) => entry.id === state.selectedEndpointId) ??
+          docs.endpoints.find((entry) => entry.id === state.selectedEndpointId) ??
+          preferredEndpoint(visibleDocs.endpoints) ??
+          preferredEndpoint(docs.endpoints);
+        state.selectedEndpointId = endpoint?.id;
+        const server = docs.servers[Math.min(state.selectedServerIndex, docs.servers.length - 1)] ?? docs.servers[0];
+        const baseApiUrl = buildBaseApiUrl(server.url, docs.apiBasePath);
+
+        document.title = docs.title;
+        $("#api-title").textContent = docs.title;
+        $("#api-version").textContent = versionLabel(docs.version);
+        $("#oas-version").textContent = `OAS ${oasLabel(docs.openapiVersion)}`;
+        $("#base-url").textContent = baseApiUrl;
+        $("#docs-url").textContent = `${window.location.origin}/docs`;
+        $("#docs-url").href = "/docs";
+        $("#description").textContent = docs.description || "The Kunda Land Registry API provides programmatic access to property, ownership, verification, and land registry data.";
+        $("#server-select").innerHTML = docs.servers
+          .map((serverOption, index) => `<option value="${index}">${escapeHtml(serverOption.description ? `${serverOption.description} - ` : "")}${escapeHtml(buildBaseApiUrl(serverOption.url, docs.apiBasePath))}</option>`)
+          .join("");
+        $("#server-select").value = String(Math.min(state.selectedServerIndex, docs.servers.length - 1));
+        renderNav(visibleDocs);
+        renderGroups(visibleDocs);
+        $("#groups").insertAdjacentHTML("beforeend", renderSchemas(docs));
+        $("#groups").insertAdjacentHTML("beforeend", renderErrorResponses());
+        $("#groups").insertAdjacentHTML("beforeend", renderChangelog(docs));
+        renderDetail(endpoint);
+      }
+
+      async function load() {
+        state.startedAt = performance.now();
+        $("#groups").innerHTML = `<div class="empty">Loading OpenAPI JSON...</div>`;
+        const response = await fetch("/openapi.json", { headers: { Accept: "application/json" } });
+        $("#response-time").textContent = `${Math.round(performance.now() - state.startedAt)}ms`;
+        if (!response.ok) throw new Error(`OpenAPI request failed with ${response.status}`);
+        state.spec = await response.json();
+        state.docs = buildDocs(state.spec);
+        state.selectedEndpointId = preferredEndpoint(state.docs.endpoints)?.id;
+        render();
+      }
+
+      async function copyText(text, button) {
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const previous = button?.textContent;
+          if (button) {
+            button.textContent = "Copied";
+            window.setTimeout(() => {
+              button.textContent = previous || "Copy";
+            }, 1200);
+          }
+        } catch {
+          window.prompt("Copy this value", text);
+        }
+      }
+
+      document.addEventListener("click", (event) => {
+        const scrollButton = event.target.closest("[data-scroll]");
+        if (scrollButton) document.getElementById(scrollButton.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const endpointButton = event.target.closest("[data-endpoint-id]");
+        if (endpointButton && state.docs) {
+          state.selectedEndpointId = endpointButton.dataset.endpointId;
+          render();
+        }
+        const copyButton = event.target.closest("[data-copy-text]");
+        if (copyButton) copyText(copyButton.dataset.copyText, copyButton);
+        const copyTargetButton = event.target.closest("[data-copy-target]");
+        if (copyTargetButton) copyText(document.getElementById(copyTargetButton.dataset.copyTarget)?.textContent, copyTargetButton);
+        const copyOpenApiButton = event.target.closest("[data-copy-openapi]");
+        if (copyOpenApiButton) copyText(`${window.location.origin}/openapi.json`, copyOpenApiButton);
+      });
+
+      $("#server-select").addEventListener("change", (event) => {
+        state.selectedServerIndex = Number(event.target.value);
+        if (state.docs) render();
+      });
+
+      $("#docs-search").addEventListener("input", (event) => {
+        state.query = event.target.value;
+        if (state.docs) render();
+      });
+
+      load().catch((error) => {
+        $("#groups").innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      });
+    </script>
+  </body>
+</html>

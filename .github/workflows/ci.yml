@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: land_registry
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint with black
+        run: |
+          pip install black
+          black --check --diff app/ tests/
+
+      - name: Lint with isort
+        run: |
+          pip install isort
+          isort --check-only --diff app/ tests/
+
+      - name: Type check with mypy
+        run: |
+          pip install mypy
+          mypy app/ --ignore-missing-imports --follow-imports=skip
+        continue-on-error: true
+
+      - name: Run tests with pytest
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/land_registry
+          SECRET_KEY: test-secret-key-not-for-production
+        run: |
+          pip install pytest pytest-asyncio pytest-cov httpx
+          pytest tests/ -v --cov=app --cov-report=term-missing --cov-fail-under=30

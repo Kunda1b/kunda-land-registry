@@ -1,0 +1,110 @@
+version: "3.9"
+
+x-service-base: &service-base
+  build:
+    context: .
+    dockerfile: infrastructure/docker/Dockerfile.service
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_started
+  environment: &service-env
+    DATABASE_URL: postgresql://postgres:postgres@postgres:5432/kunda_registry
+    SECRET_KEY: change-in-production
+    ENVIRONMENT: development
+    REDIS_URL: redis://redis:6379/0
+  volumes:
+    - ./shared:/app/shared
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: kunda_registry
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api-gateway:
+    <<: *service-base
+    command: uvicorn services.api_gateway.app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+
+  auth-service:
+    <<: *service-base
+    command: uvicorn services.auth_service.app.main:app --host 0.0.0.0 --port 8001 --reload
+    ports:
+      - "8001:8001"
+
+  registry-service:
+    <<: *service-base
+    command: uvicorn services.registry_service.app.main:app --host 0.0.0.0 --port 8002 --reload
+    ports:
+      - "8002:8002"
+
+  parcel-service:
+    <<: *service-base
+    command: uvicorn services.parcel_service.app.main:app --host 0.0.0.0 --port 8003 --reload
+    ports:
+      - "8003:8003"
+
+  verification-service:
+    <<: *service-base
+    command: uvicorn services.verification_service.app.main:app --host 0.0.0.0 --port 8005 --reload
+    ports:
+      - "8005:8005"
+
+  trust-service:
+    <<: *service-base
+    command: uvicorn services.trust_service.app.main:app --host 0.0.0.0 --port 8006 --reload
+    ports:
+      - "8006:8006"
+
+  transfer-service:
+    <<: *service-base
+    command: uvicorn services.transfer_service.app.main:app --host 0.0.0.0 --port 8007 --reload
+    ports:
+      - "8007:8007"
+
+  document-service:
+    <<: *service-base
+    command: uvicorn services.document_service.app.main:app --host 0.0.0.0 --port 8008 --reload
+    ports:
+      - "8008:8008"
+
+  fraud-service:
+    <<: *service-base
+    command: uvicorn services.fraud_service.app.main:app --host 0.0.0.0 --port 8009 --reload
+    ports:
+      - "8009:8009"
+
+  notification-service:
+    <<: *service-base
+    command: uvicorn services.notification_service.app.main:app --host 0.0.0.0 --port 8010 --reload
+    ports:
+      - "8010:8010"
+
+  analytics-service:
+    <<: *service-base
+    command: uvicorn services.analytics_service.app.main:app --host 0.0.0.0 --port 8011 --reload
+    ports:
+      - "8011:8011"
+
+volumes:
+  pgdata:
