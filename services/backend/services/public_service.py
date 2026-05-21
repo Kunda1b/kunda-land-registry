@@ -112,10 +112,11 @@ def search_public_properties(
     db: Session,
     description: str,
     region: Optional[str] = None,
+    skip: int = 0,
     limit: int = 25,
 ) -> List[schemas.PropertyDescriptionSearchResult]:
     return property_service.search_properties(
-        db, description=description, region=region, limit=limit
+        db, description=description, region=region, skip=skip, limit=limit
     )
 
 

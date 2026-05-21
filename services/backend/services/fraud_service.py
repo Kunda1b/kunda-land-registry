@@ -192,12 +192,13 @@ class FraudService:
                     return
         raise HTTPException(status_code=404, detail="Watchlist entry not found")
 
-    def get_watchlist(self, user_id: str) -> List[dict]:
-        return _watchlist_store.get(user_id, [])
+    def get_watchlist(self, user_id: str, skip: int = 0, limit: int = 100) -> List[dict]:
+        entries = _watchlist_store.get(user_id, [])
+        return entries[skip:skip + limit]
 
     # -- Alerts -------------------------------------------------------------
 
-    def get_alerts(self, user_id: str) -> List[dict]:
+    def get_alerts(self, user_id: str, skip: int = 0, limit: int = 100) -> List[dict]:
         watchlist = self.get_watchlist(user_id)
         alerts: List[dict] = []
 
@@ -292,7 +293,7 @@ class FraudService:
                     "created_at": utcnow(),
                 })
 
-        return alerts
+        return alerts[skip:skip + limit]
 
     # -- Fraud Cases --------------------------------------------------------
 

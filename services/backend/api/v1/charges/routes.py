@@ -31,11 +31,14 @@ def search_charges(
     creditor_name: Optional[str] = None,
     debtor_name: Optional[str] = None,
     status: Optional[LandChargeStatus] = None,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
     db: Session = Depends(get_db),
 ):
     return charge_service.search_charges(
         db, lr_number=lr_number, title_number=title_number,
         creditor_name=creditor_name, debtor_name=debtor_name, status=status,
+        skip=skip, limit=limit,
     )
 
 
@@ -45,8 +48,13 @@ def get_charge(charge_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/titles/{title_number}", response_model=List[schemas.LandCharge])
-def list_title_charges(title_number: str, db: Session = Depends(get_db)):
-    return charge_service.list_title_charges(db, title_number)
+def list_title_charges(
+    title_number: str,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    return charge_service.list_title_charges(db, title_number, skip=skip, limit=limit)
 
 
 @router.patch(

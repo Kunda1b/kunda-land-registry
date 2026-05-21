@@ -77,13 +77,13 @@ def get_system_metrics(db: Session) -> dict:
     }
 
 
-def get_workflow_queue(role: UserRole, db: Session) -> list:
+def get_workflow_queue(role: UserRole, db: Session, skip: int = 0, limit: int = 100) -> list:
     if role == UserRole.SURVEYOR:
         return db.query(models.Transaction).filter(
             models.Transaction.workflow_state == models.WorkflowState.SURVEY_PENDING
-        ).all()
+        ).offset(skip).limit(limit).all()
     if role == UserRole.REGISTRAR:
         return db.query(models.Transaction).filter(
             models.Transaction.workflow_state == models.WorkflowState.REGISTRAR_PENDING
-        ).all()
+        ).offset(skip).limit(limit).all()
     return []

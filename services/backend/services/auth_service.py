@@ -17,7 +17,7 @@ DEV_CREDENTIALS = {
 def authenticate(username: str, password: str) -> dict | None:
     if settings.ENVIRONMENT != "production":
         role = DEV_CREDENTIALS.get(username)
-        if role and password == "password":
+        if role and password == settings.DEV_PASSWORD:
             token = create_access_token(
                 subject=username,
                 role=role,

@@ -1,12 +1,14 @@
 from typing import List
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy.orm import Session
 
 from services.backend import models, schemas
 from services.backend.api.deps import RoleChecker
+from services.backend.core.config import settings
 from services.backend.core.database import get_db
+from services.backend.core.datetime_utils import utcnow
 from services.backend.models.user_role import UserRole
 from services.backend.repositories import get_or_404
 from services.backend.services import admin_service
@@ -43,15 +45,11 @@ def get_system_stats(db: Session = Depends(get_db)):
 
 @router.get("/health")
 def get_health():
-    from app.core.config import settings
-    from app.core.versioning import CURRENT_API_VERSION
-    from app.core.datetime_utils import utcnow
-
     return {
         "status": "ok",
         "service": settings.PROJECT_NAME,
         "environment": settings.ENVIRONMENT,
-        "release": CURRENT_API_VERSION,
+        "release": settings.API_VERSION_LABEL,
         "timestamp": utcnow(),
     }
 
@@ -69,8 +67,6 @@ def get_readiness(db: Session = Depends(get_db)):
             detail="Database is not ready",
         ) from exc
 
-    from app.core.datetime_utils import utcnow
-
     return {"status": "ready", "database": "ok", "timestamp": utcnow()}
 
 
@@ -79,9 +75,14 @@ def get_readiness(db: Session = Depends(get_db)):
     response_model=List[schemas.AuditLog],
     dependencies=[Depends(RoleChecker([UserRole.AUDITOR, UserRole.ADMIN]))],
 )
-def get_parcel_audit_log(id: UUID, db: Session = Depends(get_db)):
+def get_parcel_audit_log(
+    id: UUID,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
     search_pattern = f"%/parcels/{id}%"
-    return db.query(models.AuditLog).filter(models.AuditLog.url.ilike(search_pattern)).all()
+    return db.query(models.AuditLog).filter(models.AuditLog.url.ilike(search_pattern)).offset(skip).limit(limit).all()
 
 
 @router.get(
@@ -89,8 +90,13 @@ def get_parcel_audit_log(id: UUID, db: Session = Depends(get_db)):
     response_model=List[schemas.AuditLog],
     dependencies=[Depends(RoleChecker([UserRole.AUDITOR, UserRole.ADMIN]))],
 )
-def get_user_audit_log(user_id: str, db: Session = Depends(get_db)):
-    return db.query(models.AuditLog).filter(models.AuditLog.user_id == user_id).all()
+def get_user_audit_log(
+    user_id: str,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    return db.query(models.AuditLog).filter(models.AuditLog.user_id == user_id).offset(skip).limit(limit).all()
 
 
 @router.get(
@@ -98,8 +104,12 @@ def get_user_audit_log(user_id: str, db: Session = Depends(get_db)):
     response_model=List[schemas.Transaction],
     dependencies=[Depends(RoleChecker([UserRole.SURVEYOR, UserRole.ADMIN]))],
 )
-def get_surveyor_queue(db: Session = Depends(get_db)):
-    return admin_service.get_workflow_queue(role=UserRole.SURVEYOR, db=db)
+def get_surveyor_queue(
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    return admin_service.get_workflow_queue(role=UserRole.SURVEYOR, db=db, skip=skip, limit=limit)
 
 
 @router.get(
@@ -107,8 +117,12 @@ def get_surveyor_queue(db: Session = Depends(get_db)):
     response_model=List[schemas.Transaction],
     dependencies=[Depends(RoleChecker([UserRole.REGISTRAR, UserRole.ADMIN]))],
 )
-def get_registrar_queue(db: Session = Depends(get_db)):
-    return admin_service.get_workflow_queue(role=UserRole.REGISTRAR, db=db)
+def get_registrar_queue(
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    return admin_service.get_workflow_queue(role=UserRole.REGISTRAR, db=db, skip=skip, limit=limit)
 
 
 @router.post(
@@ -129,8 +143,12 @@ def subscribe_webhook(sub: schemas.WebhookSubscriptionCreate, db: Session = Depe
     response_model=List[schemas.WebhookSubscription],
     dependencies=[Depends(RoleChecker([UserRole.AUDITOR, UserRole.ADMIN]))],
 )
-def list_webhook_subscriptions(db: Session = Depends(get_db)):
-    return db.query(models.WebhookSubscription).all()
+def list_webhook_subscriptions(
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    return db.query(models.WebhookSubscription).offset(skip).limit(limit).all()
 
 
 @router.delete(

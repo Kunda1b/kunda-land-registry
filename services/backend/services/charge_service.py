@@ -43,6 +43,8 @@ def search_charges(
     creditor_name: Optional[str] = None,
     debtor_name: Optional[str] = None,
     status: Optional[LandChargeStatus] = None,
+    skip: int = 0,
+    limit: int = 100,
 ) -> List[models.LandCharge]:
     query = db.query(models.LandCharge)
     if lr_number:
@@ -59,14 +61,14 @@ def search_charges(
         query = query.filter(models.LandCharge.debtor_name.ilike(f"%{debtor_name}%"))
     if status:
         query = query.filter(models.LandCharge.status == status)
-    return query.order_by(models.LandCharge.registration_date.desc()).all()
+    return query.order_by(models.LandCharge.registration_date.desc()).offset(skip).limit(limit).all()
 
 
 def get_charge(db: Session, charge_id: UUID) -> models.LandCharge:
     return get_or_404(db, models.LandCharge, charge_id, detail="Charge not found")
 
 
-def list_title_charges(db: Session, title_number: str) -> List[models.LandCharge]:
+def list_title_charges(db: Session, title_number: str, skip: int = 0, limit: int = 100) -> List[models.LandCharge]:
     title = db.query(models.TitleDeed).filter(models.TitleDeed.title_number == title_number.upper()).first()
     if not title:
         raise HTTPException(status_code=404, detail="Title not found")
@@ -76,6 +78,8 @@ def list_title_charges(db: Session, title_number: str) -> List[models.LandCharge
             models.LandCharge.parcel_id == title.parcel_id,
         )
         .order_by(models.LandCharge.registration_date.desc())
+        .offset(skip)
+        .limit(limit)
         .all()
     )
 

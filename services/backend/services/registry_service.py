@@ -61,7 +61,7 @@ def _parcel_summary(parcel: models.LandParcel) -> schemas.RegistryParcelSummary:
 def _title_summary(title: models.TitleDeed) -> schemas.RegistryTitleSummary:
     return schemas.RegistryTitleSummary(
         id=title.id,
-        deed_number=title.title_number,
+        title_number=title.title_number,
         interest_type=title.interest_type,
         registration_date=title.registration_date,
         expiry_date=title.expiry_date,
@@ -181,8 +181,10 @@ def list_subscriptions(
     db: Session,
     active_only: bool,
     request: Request,
+    skip: int = 0,
+    limit: int = 100,
 ) -> List[models.RegistryNotificationSubscription]:
-    result = property_service.list_notification_subscriptions(db, active_only=active_only)
+    result = property_service.list_notification_subscriptions(db, active_only=active_only, skip=skip, limit=limit)
     _audit(
         db, request, "list_subscriptions",
         f"Listed {len(result)} subscriptions (active_only={active_only})",

@@ -50,13 +50,13 @@ class DocumentManagementService:
         return get_or_404(db, models.Document, id, detail="Document not found")
 
     def get_document_history(
-        self, db: Session, id: UUID
+        self, db: Session, id: UUID, skip: int = 0, limit: int = 100
     ) -> List[models.Document]:
         document = get_or_404(db, models.Document, id, detail="Document not found")
         history = db.query(models.Document).filter(
             models.Document.entity_id == document.entity_id,
             models.Document.type == document.type,
-        ).order_by(models.Document.version.desc()).all()
+        ).order_by(models.Document.version.desc()).offset(skip).limit(limit).all()
         return history
 
     def verify_document_integrity(

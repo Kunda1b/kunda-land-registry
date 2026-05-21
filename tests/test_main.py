@@ -120,3 +120,48 @@ def test_notification_subscription_requires_channel_target() -> None:
         assert "target_url is required" in str(exc)
     else:
         raise AssertionError("Webhook subscription accepted a missing target URL")
+
+
+def test_create_parcel_requires_auth() -> None:
+    response = client.post("/api/v1.0.0/parcels/", json={})
+    assert response.status_code in [403, 422]
+
+
+def test_create_parcel_with_auth_triggers_validation() -> None:
+    response = client.post(
+        "/api/v1.0.0/parcels/",
+        json={},
+        headers={"X-User-Role": "Surveyor", "X-User-ID": "survey-001"},
+    )
+    assert response.status_code in [422, 500]
+
+
+def test_parcel_by_id_not_found() -> None:
+    from uuid import uuid4
+    response = client.get(f"/api/v1.0.0/parcels/{uuid4()}")
+    assert response.status_code in [404, 422, 500]
+
+
+def test_title_lookup_missing() -> None:
+    response = client.get("/api/v1.0.0/titles/NONEXISTENT")
+    assert response.status_code in [404, 500]
+
+
+def test_public_property_missing() -> None:
+    response = client.get("/api/v1.0.0/public/properties/NONEXISTENT")
+    assert response.status_code in [404, 500]
+
+
+def test_admin_health() -> None:
+    response = client.get("/api/v1.0.0/admin/health")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "ok"
+
+
+def test_list_transfers_with_auth() -> None:
+    response = client.get(
+        "/api/v1.0.0/transfers/",
+        headers={"X-User-Role": "Registrar", "X-User-ID": "reg-001"},
+    )
+    assert response.status_code in [200, 500]

@@ -32,6 +32,8 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
     ]
     ENVIRONMENT: str = "development"
+    DEV_PASSWORD: str = "password"
+    CORS_ALLOW_ALL_ORIGINS: bool = False
 
     # S3 Storage
     S3_BUCKET: Optional[str] = None

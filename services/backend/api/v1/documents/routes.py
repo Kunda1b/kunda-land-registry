@@ -1,7 +1,7 @@
 from uuid import UUID
 from typing import List
 
-from fastapi import APIRouter, Depends, UploadFile, File
+from fastapi import APIRouter, Depends, Query, UploadFile, File
 from sqlalchemy.orm import Session
 
 from services.backend import schemas, models
@@ -30,8 +30,13 @@ def get_document(id: UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/{id}/history", response_model=List[schemas.Document])
-def get_document_history(id: UUID, db: Session = Depends(get_db)):
-    return document_management_service.get_document_history(db, id)
+def get_document_history(
+    id: UUID,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    return document_management_service.get_document_history(db, id, skip=skip, limit=limit)
 
 
 @router.post("/{id}/verify", response_model=schemas.DocumentIntegrityResult)

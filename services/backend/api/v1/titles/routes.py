@@ -48,5 +48,10 @@ def create_ownership_history(
     "/parcels/{parcel_id}/ownership-history",
     response_model=List[schemas.OwnershipHistoryEntry],
 )
-def list_parcel_ownership_history(parcel_id: UUID, db: Session = Depends(get_db)):
-    return title_service.list_parcel_ownership_history(db, parcel_id)
+def list_parcel_ownership_history(
+    parcel_id: UUID,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    return title_service.list_parcel_ownership_history(db, parcel_id, skip=skip, limit=limit)

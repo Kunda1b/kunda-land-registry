@@ -95,12 +95,14 @@ def create_ownership_history(
 
 
 def list_parcel_ownership_history(
-    db: Session, parcel_id: UUID
+    db: Session, parcel_id: UUID, skip: int = 0, limit: int = 100
 ) -> List[schemas.OwnershipHistoryEntry]:
     records = (
         db.query(models.OwnershipHistory)
         .filter(models.OwnershipHistory.parcel_id == parcel_id)
         .order_by(models.OwnershipHistory.valid_from.desc())
+        .offset(skip)
+        .limit(limit)
         .all()
     )
     return [_ownership_history_entry(record) for record in records]

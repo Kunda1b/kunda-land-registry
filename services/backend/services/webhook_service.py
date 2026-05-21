@@ -8,6 +8,7 @@ from typing import Any, Dict
 
 import httpx
 
+from shared.events import dispatch as dispatch_event_bus
 from services.backend.core.database import SessionLocal
 from services.backend.models.webhook import WebhookSubscription
 
@@ -29,6 +30,8 @@ class WebhookService:
 
             for sub in subscriptions:
                 WebhookService._send_webhook(sub.url, sub.secret, event_name, payload, request_id)
+
+        dispatch_event_bus(event_name, payload)
 
     @staticmethod
     def _send_webhook(url: str, secret: str, event: str, payload: Dict[str, Any], request_id: str = None) -> None:

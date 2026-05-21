@@ -38,7 +38,7 @@ def _parcel_summary(parcel: models.LandParcel) -> schemas.RegistryParcelSummary:
 def _title_summary(title: models.TitleDeed) -> schemas.RegistryTitleSummary:
     return schemas.RegistryTitleSummary(
         id=title.id,
-        deed_number=title.title_number,
+        title_number=title.title_number,
         interest_type=title.interest_type,
         registration_date=title.registration_date,
         expiry_date=title.expiry_date,
@@ -152,6 +152,7 @@ def search_properties(
     db: Session,
     description: str,
     region: Optional[str] = None,
+    skip: int = 0,
     limit: int = 25,
 ) -> List[schemas.PropertyDescriptionSearchResult]:
     pattern = f"%{description}%"
@@ -166,7 +167,7 @@ def search_properties(
         parcel_query = parcel_query.filter(models.LandParcel.region == region)
 
     results: dict[UUID, schemas.PropertyDescriptionSearchResult] = {}
-    for parcel in parcel_query.limit(limit).all():
+    for parcel in parcel_query.offset(skip).limit(limit).all():
         results[parcel.id] = schemas.PropertyDescriptionSearchResult(
             parcel=_parcel_summary(parcel),
             titles=[_title_summary(t) for t in parcel.titles],
@@ -177,6 +178,7 @@ def search_properties(
     title_matches = (
         db.query(models.TitleDeed)
         .filter(models.TitleDeed.title_number.ilike(pattern))
+        .offset(skip)
         .limit(limit)
         .all()
     )
@@ -459,11 +461,13 @@ def create_notification_subscription(
 def list_notification_subscriptions(
     db: Session,
     active_only: bool = True,
+    skip: int = 0,
+    limit: int = 100,
 ) -> List[models.RegistryNotificationSubscription]:
     query = db.query(models.RegistryNotificationSubscription)
     if active_only:
         query = query.filter(models.RegistryNotificationSubscription.is_active == True)
-    return query.order_by(models.RegistryNotificationSubscription.created_at.desc()).all()
+    return query.order_by(models.RegistryNotificationSubscription.created_at.desc()).offset(skip).limit(limit).all()
 
 
 def cancel_notification_subscription(db: Session, subscription_id: UUID) -> dict:

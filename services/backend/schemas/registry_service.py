@@ -27,7 +27,7 @@ class RegistryParcelSummary(BaseModel):
 
 class RegistryTitleSummary(BaseModel):
     id: UUID
-    deed_number: str
+    title_number: str
     interest_type: InterestType
     registration_date: date
     expiry_date: Optional[date] = None

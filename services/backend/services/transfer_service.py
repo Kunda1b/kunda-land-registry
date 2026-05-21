@@ -113,12 +113,14 @@ class TransferService:
         self.db.refresh(db_transaction)
         return db_transaction
 
-    def get_workflow_queue(self, role: str) -> List[Transaction]:
+    def get_workflow_queue(self, role: str, skip: int = 0, limit: int = 100) -> List[Transaction]:
         queue_state = workflow_queue_state_for_role(role)
         return (
             self.db.query(Transaction)
             .filter(Transaction.workflow_state == queue_state)
             .order_by(Transaction.priority.desc(), Transaction.due_at.asc())
+            .offset(skip)
+            .limit(limit)
             .all()
         )
 

@@ -14,6 +14,18 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,
+      },
+      '/docs': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/healthz': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/readyz': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
       }
     }
   }

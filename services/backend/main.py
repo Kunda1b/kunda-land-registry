@@ -69,7 +69,7 @@ app.add_middleware(AuditMiddleware)
 app.add_middleware(IdempotencyMiddleware)
 
 # CORS configuration
-allow_origins = settings.CORS_ORIGINS
+allow_origins = ["*"] if settings.CORS_ALLOW_ALL_ORIGINS else settings.CORS_ORIGINS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_origins,

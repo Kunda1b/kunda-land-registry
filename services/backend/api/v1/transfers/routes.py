@@ -1,7 +1,7 @@
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from services.backend import schemas
@@ -110,10 +110,12 @@ def register_transaction(
 )
 def get_workflow_queue(
     role: str,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
     service: TransferService = Depends(_get_service),
 ):
     try:
-        return service.get_workflow_queue(role)
+        return service.get_workflow_queue(role, skip=skip, limit=limit)
     except WorkflowError as exc:
         _raise_workflow_error(exc)
 

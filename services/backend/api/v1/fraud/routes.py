@@ -1,7 +1,7 @@
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from services.backend import schemas
@@ -69,9 +69,11 @@ def remove_from_watchlist(
 )
 def get_watchlist(
     request: Request,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
     service: FraudService = Depends(_service),
 ):
-    return service.get_watchlist(user_id=request.state.user_id)
+    return service.get_watchlist(user_id=request.state.user_id, skip=skip, limit=limit)
 
 
 # ---------------------------------------------------------------------------
@@ -86,9 +88,11 @@ def get_watchlist(
 )
 def get_alerts(
     request: Request,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
     service: FraudService = Depends(_service),
 ):
-    return service.get_alerts(user_id=request.state.user_id)
+    return service.get_alerts(user_id=request.state.user_id, skip=skip, limit=limit)
 
 
 # ---------------------------------------------------------------------------

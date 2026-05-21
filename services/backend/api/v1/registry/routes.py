@@ -67,11 +67,12 @@ def certified_verify_ownership(
 def certified_parcel_search(
     description: str = Query(..., min_length=2),
     region: Optional[str] = None,
+    skip: int = 0,
     limit: int = Query(25, ge=1, le=100),
     request: Request = None,
     db: Session = Depends(get_db),
 ):
-    return property_service.search_properties(db, description=description, region=region, limit=limit)
+    return property_service.search_properties(db, description=description, region=region, skip=skip, limit=limit)
 
 
 @router.post(
@@ -133,10 +134,12 @@ def subscribe_notifications(
 )
 def list_notification_subscriptions(
     active_only: bool = True,
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
     request: Request = None,
     db: Session = Depends(get_db),
 ):
-    return registry_service.list_subscriptions(db, active_only, request)
+    return registry_service.list_subscriptions(db, active_only, request, skip=skip, limit=limit)
 
 
 @router.delete(

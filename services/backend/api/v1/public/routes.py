@@ -60,11 +60,12 @@ def search_public_properties(
     request: Request,
     description: str = Query(..., min_length=2),
     region: Optional[str] = Query(None),
+    skip: int = 0,
     limit: int = Query(25, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
     return public_service.search_public_properties(
-        db, description=description, region=region, limit=limit
+        db, description=description, region=region, skip=skip, limit=limit
     )
 
 

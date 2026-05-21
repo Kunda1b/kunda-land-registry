@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 from typing import List
 from uuid import UUID
@@ -32,9 +32,11 @@ def verify_identity(national_id: str):
 @router.get("/departments", response_model=List[schemas.institution.Department])
 def list_departments(
     db: Session = Depends(get_db),
+    skip: int = 0,
+    limit: int = Query(100, ge=1, le=1000),
     _checker=Depends(get_current_user_role),
 ):
-    return db.query(Department).filter(Department.is_active == True).all()
+    return db.query(Department).filter(Department.is_active == True).offset(skip).limit(limit).all()
 
 
 @router.get("/departments/{department_id}", response_model=schemas.institution.Department)
